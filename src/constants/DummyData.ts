@@ -20,6 +20,8 @@ export interface Lead {
   createdAt: string;
   nextFollowUp?: string; // YYYY-MM-DD
   tags?: string[];
+  assignedTo?: string; // UserAccount.id
+  assignedToName?: string;
 }
 
 export interface CRMSettings {
@@ -50,6 +52,7 @@ export interface CRMTask {
   priority: 'High' | 'Medium' | 'Low';
   dueDate: string;
   completed: boolean;
+  assignedTo?: string;
 }
 
 export const INITIAL_LEADS: Lead[] = [];

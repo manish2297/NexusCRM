@@ -3,6 +3,7 @@ import { ScrollView, View, Text, StyleSheet, Pressable, useColorScheme, Platform
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCRM } from '@/context/CRMContext';
+import { useAuth, PRIMARY_ACCOUNTS } from '@/context/AuthContext';
 import { Colors, Spacing, MaxContentWidth } from '@/constants/theme';
 import GlassCard from '@/components/GlassCard';
 
@@ -63,6 +64,8 @@ export default function LeadDetailsScreen() {
   
   const { id } = useLocalSearchParams<{ id: string }>();
   const { leads, updateLead, deleteLead, addTimelineNote, formatCurrency } = useCRM();
+  const { userRole } = useAuth();
+  const canAssign = userRole === 'Owner' || userRole === 'Admin';
 
   const lead = leads.find(l => l.id === id);
 
@@ -254,6 +257,45 @@ export default function LeadDetailsScreen() {
           </View>
         </GlassCard>
 
+        {/* Lead Assignment Card */}
+        <GlassCard style={{ marginBottom: 16, padding: 14 }}>
+          <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 10 }}>
+            ASSIGNED REP
+          </Text>
+          {canAssign ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {PRIMARY_ACCOUNTS.map(acc => {
+                const isAssigned = lead.assignedTo === acc.id;
+                return (
+                  <Pressable
+                    key={acc.id}
+                    onPress={() => {
+                      updateLead(lead.id, { assignedTo: acc.id, assignedToName: acc.name });
+                      addTimelineNote(lead.id, 'Lead Assigned', `Assigned to ${acc.name} (${acc.role})`, 'status_change');
+                    }}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: isAssigned ? acc.color : theme.border,
+                      backgroundColor: isAssigned ? acc.color + '22' : 'transparent',
+                    }}
+                  >
+                    <Text style={{ color: isAssigned ? acc.color : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>
+                      {acc.badge.split(' ')[0]} {acc.name.split(' ')[0]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : (
+            <Text style={{ color: theme.text, fontSize: 14, fontWeight: '600' }}>
+              {lead.assignedToName || 'Unassigned'}
+            </Text>
+          )}
+        </GlassCard>
+
         {/* Touchpoint Outcome Logger Sheet */}
         {activeAction && (
           <GlassCard style={styles.outcomeCard} gradient>
@@ -388,6 +430,45 @@ export default function LeadDetailsScreen() {
           </View>
         </GlassCard>
 
+        {/* Lead Assignment Card */}
+        <GlassCard style={{ marginBottom: 16, padding: 14 }}>
+          <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 10 }}>
+            ASSIGNED REP
+          </Text>
+          {canAssign ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {PRIMARY_ACCOUNTS.map(acc => {
+                const isAssigned = lead.assignedTo === acc.id;
+                return (
+                  <Pressable
+                    key={acc.id}
+                    onPress={() => {
+                      updateLead(lead.id, { assignedTo: acc.id, assignedToName: acc.name });
+                      addTimelineNote(lead.id, 'Lead Assigned', `Assigned to ${acc.name} (${acc.role})`, 'status_change');
+                    }}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: isAssigned ? acc.color : theme.border,
+                      backgroundColor: isAssigned ? acc.color + '22' : 'transparent',
+                    }}
+                  >
+                    <Text style={{ color: isAssigned ? acc.color : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>
+                      {acc.badge.split(' ')[0]} {acc.name.split(' ')[0]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : (
+            <Text style={{ color: theme.text, fontSize: 14, fontWeight: '600' }}>
+              {lead.assignedToName || 'Unassigned'}
+            </Text>
+          )}
+        </GlassCard>
+
         {/* 3. Pipeline Quick Transition Chip Row */}
         <GlassCard style={styles.detailsCard}>
           <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 12 }]}>Modify Pipeline Stage</Text>
@@ -413,6 +494,45 @@ export default function LeadDetailsScreen() {
               );
             })}
           </View>
+        </GlassCard>
+
+        {/* Lead Assignment Card */}
+        <GlassCard style={{ marginBottom: 16, padding: 14 }}>
+          <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 10 }}>
+            ASSIGNED REP
+          </Text>
+          {canAssign ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {PRIMARY_ACCOUNTS.map(acc => {
+                const isAssigned = lead.assignedTo === acc.id;
+                return (
+                  <Pressable
+                    key={acc.id}
+                    onPress={() => {
+                      updateLead(lead.id, { assignedTo: acc.id, assignedToName: acc.name });
+                      addTimelineNote(lead.id, 'Lead Assigned', `Assigned to ${acc.name} (${acc.role})`, 'status_change');
+                    }}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: isAssigned ? acc.color : theme.border,
+                      backgroundColor: isAssigned ? acc.color + '22' : 'transparent',
+                    }}
+                  >
+                    <Text style={{ color: isAssigned ? acc.color : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>
+                      {acc.badge.split(' ')[0]} {acc.name.split(' ')[0]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : (
+            <Text style={{ color: theme.text, fontSize: 14, fontWeight: '600' }}>
+              {lead.assignedToName || 'Unassigned'}
+            </Text>
+          )}
         </GlassCard>
 
         {/* 3b. Follow-Up Rescheduling Panel */}
@@ -454,6 +574,45 @@ export default function LeadDetailsScreen() {
               <Text style={[styles.rescheduleText, { color: theme.statusLost }]}>Clear Date</Text>
             </Pressable>
           </View>
+        </GlassCard>
+
+        {/* Lead Assignment Card */}
+        <GlassCard style={{ marginBottom: 16, padding: 14 }}>
+          <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 10 }}>
+            ASSIGNED REP
+          </Text>
+          {canAssign ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {PRIMARY_ACCOUNTS.map(acc => {
+                const isAssigned = lead.assignedTo === acc.id;
+                return (
+                  <Pressable
+                    key={acc.id}
+                    onPress={() => {
+                      updateLead(lead.id, { assignedTo: acc.id, assignedToName: acc.name });
+                      addTimelineNote(lead.id, 'Lead Assigned', `Assigned to ${acc.name} (${acc.role})`, 'status_change');
+                    }}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: isAssigned ? acc.color : theme.border,
+                      backgroundColor: isAssigned ? acc.color + '22' : 'transparent',
+                    }}
+                  >
+                    <Text style={{ color: isAssigned ? acc.color : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>
+                      {acc.badge.split(' ')[0]} {acc.name.split(' ')[0]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : (
+            <Text style={{ color: theme.text, fontSize: 14, fontWeight: '600' }}>
+              {lead.assignedToName || 'Unassigned'}
+            </Text>
+          )}
         </GlassCard>
 
         {/* AI Outreach Scripts Helper */}

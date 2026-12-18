@@ -75,6 +75,15 @@ export default function SettingsScreen() {
     }
   };
 
+  const handleExportModernReport = async () => {
+    setIsExporting(true);
+    const success = await ExportService.exportModernReport(leads, tasks);
+    setIsExporting(false);
+    if (!success && Platform.OS !== 'web') {
+      Alert.alert('Notice', 'Unable to generate modern HTML report.');
+    }
+  };
+
   const handleTestNotification = async () => {
     await NotificationService.sendInstantAlert(
       '🔔 Nexus CRM System Alert',
@@ -366,6 +375,19 @@ export default function SettingsScreen() {
                 ]}>
                 <Text style={styles.actionBtnTextPrimary}>
                   📤 EXPORT PIPELINE TO CSV ({leads.length} LEADS)
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={handleExportModernReport}
+                disabled={isExporting}
+                style={({ pressed }) => [
+                  styles.actionBtnSecondary,
+                  { borderColor: theme.secondary, backgroundColor: theme.secondary + '15' },
+                  pressed && styles.pressed,
+                ]}>
+                <Text style={[styles.actionBtnTextSecondary, { color: theme.secondary }]}>
+                  📊 EXPORT MODERN HTML REPORT
                 </Text>
               </Pressable>
 

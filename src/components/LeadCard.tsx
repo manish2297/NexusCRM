@@ -101,6 +101,13 @@ export const LeadCard: React.FC<LeadCardProps> = ({ lead }) => {
                   {lead.source}
                 </Text>
               </View>
+              {lead.assignedToName && (
+                <View style={[styles.sourcePill, { borderColor: 'rgba(139, 92, 246, 0.3)', backgroundColor: 'rgba(139, 92, 246, 0.08)' }]}>
+                  <Text style={[styles.sourceText, { color: '#A78BFA' }]}>
+                    👤 {lead.assignedToName.split(' ')[0]}
+                  </Text>
+                </View>
+              )}
               {renderFollowUpBadge()}
             </View>
 

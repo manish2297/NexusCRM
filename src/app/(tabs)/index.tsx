@@ -3,7 +3,7 @@ import { ScrollView, View, Text, StyleSheet, Pressable, useColorScheme, Platform
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useCRM } from '@/context/CRMContext';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth, PRIMARY_ACCOUNTS } from '@/context/AuthContext';
 import { Colors, Spacing, BottomTabInset, MaxContentWidth } from '@/constants/theme';
 import MetricCard from '@/components/MetricCard';
 import CRMChart from '@/components/CRMChart';
@@ -260,6 +260,51 @@ export default function DashboardScreen() {
 
         {/* Pipeline Conversion Velocity & Source Attribution */}
         <SalesFunnelChart leads={leads} formatCurrency={formatCurrency} />
+
+        {/* Team Performance Overview (Owner & Admin) */}
+        {(currentUser?.role === 'Owner' || currentUser?.role === 'Admin') && (
+          <GlassCard style={{ marginBottom: 20, padding: 16 }}>
+            <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 4 }]}>Team Performance</Text>
+            <Text style={[styles.sectionSub, { color: theme.textSecondary, marginBottom: 12 }]}>
+              Assigned pipeline &amp; closed revenue by rep
+            </Text>
+            <View style={{ gap: 10 }}>
+              {PRIMARY_ACCOUNTS.map(acc => {
+                const repLeads = leads.filter(l => l.assignedTo === acc.id);
+                const wonLeads = repLeads.filter(l => l.status === 'Won');
+                const wonValue = wonLeads.reduce((sum, l) => sum + l.value, 0);
+                return (
+                  <View
+                    key={acc.id}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      paddingVertical: 8,
+                      paddingHorizontal: 10,
+                      borderRadius: 10,
+                      backgroundColor: theme.backgroundElement,
+                      borderWidth: 1,
+                      borderColor: theme.border,
+                    }}
+                  >
+                    <View>
+                      <Text style={{ color: theme.text, fontSize: 13, fontWeight: '700' }}>
+                        {acc.badge.split(' ')[0]} {acc.name}
+                      </Text>
+                      <Text style={{ color: theme.textSecondary, fontSize: 11 }}>
+                        {repLeads.length} assigned • {wonLeads.length} won
+                      </Text>
+                    </View>
+                    <Text style={{ color: acc.color, fontSize: 14, fontWeight: '700' }}>
+                      {formatCurrency(wonValue)}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          </GlassCard>
+        )}
 
         {/* Pipeline Follow-Up Radar */}
         <View style={styles.leadsSection}>

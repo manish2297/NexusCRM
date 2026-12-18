@@ -3,6 +3,7 @@ import { ScrollView, View, Text, StyleSheet, TextInput, Pressable, useColorSchem
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useCRM } from '@/context/CRMContext';
+import { useAuth } from '@/context/AuthContext';
 import { Colors, Spacing, BottomTabInset, MaxContentWidth } from '@/constants/theme';
 import LeadCard from '@/components/LeadCard';
 
@@ -12,6 +13,8 @@ export default function LeadsScreen() {
   const insets = useSafeAreaInsets();
   
   const { leads, updateLead } = useCRM();
+  const { currentUser, userRole } = useAuth();
+  const isAdminOrOwner = userRole === 'Owner' || userRole === 'Admin';
 
   // Search and Filter status states
   const [searchQuery, setSearchQuery] = useState('');
@@ -30,6 +33,9 @@ export default function LeadsScreen() {
 
   // Filter lists based on selected rules
   const filteredLeads = leads.filter(lead => {
+    if (!isAdminOrOwner && lead.assignedTo && lead.assignedTo !== currentUser?.id) {
+      return false;
+    }
     const matchesSearch = 
       lead.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       lead.company.toLowerCase().includes(searchQuery.toLowerCase()) ||

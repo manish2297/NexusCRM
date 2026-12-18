@@ -21,8 +21,11 @@ export default function LoginScreen() {
   const scheme = useColorScheme();
   const theme = Colors[scheme === 'light' ? 'light' : 'dark'];
   const insets = useSafeAreaInsets();
-  const { login, loginWithBiometrics, isBiometricSupported, biometricName } = useAuth();
+  const { login, register, loginWithBiometrics, isBiometricSupported, biometricName } = useAuth();
 
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [signUpRole, setSignUpRole] = useState<UserRole>('Admin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
@@ -49,13 +52,20 @@ export default function LoginScreen() {
   const handleLogin = async () => {
     setErrorMsg(null);
 
+    if (isSignUp && !fullName.trim()) {
+      setErrorMsg('Please enter your full name.');
+      return;
+    }
+
     if (!email.trim() || !password) {
       setErrorMsg('Please select an account or enter email & password.');
       return;
     }
 
     setIsSubmitting(true);
-    const success = await login(email.trim(), password);
+    const success = isSignUp
+      ? await register(fullName, email.trim(), password, signUpRole)
+      : await login(email.trim(), password);
     setIsSubmitting(false);
 
     if (!success) {
@@ -133,9 +143,51 @@ export default function LoginScreen() {
 
           {/* Credential Card */}
           <GlassCard style={styles.loginCard} gradient>
-            <Text style={[styles.cardTitle, { color: theme.text }]}>
-              {selectedRole ? `Sign in as ${selectedRole}` : 'Sign In with Credentials'}
-            </Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <Text style={[styles.cardTitle, { color: theme.text, marginBottom: 0 }]}>
+                {isSignUp ? 'Create New Account' : selectedRole ? `Sign in as ${selectedRole}` : 'Sign In with Credentials'}
+              </Text>
+              <Pressable onPress={() => { setIsSignUp(!isSignUp); setErrorMsg(null); }}>
+                <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>
+                  {isSignUp ? 'Use Sign In' : 'Sign Up'}
+                </Text>
+              </Pressable>
+            </View>
+
+            {isSignUp && (
+              <View style={{ marginBottom: 14 }}>
+                <Text style={[styles.label, { color: theme.textSecondary }]}>FULL NAME</Text>
+                <TextInput
+                  style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: theme.border }]}
+                  placeholder="Alex Morgan"
+                  placeholderTextColor={theme.textSecondary + '66'}
+                  value={fullName}
+                  onChangeText={setFullName}
+                />
+                <Text style={[styles.label, { color: theme.textSecondary, marginTop: 10 }]}>ACCOUNT ROLE</Text>
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+                  {(['Owner', 'Admin', 'Staff'] as UserRole[]).map(r => (
+                    <Pressable
+                      key={r}
+                      onPress={() => setSignUpRole(r)}
+                      style={{
+                        flex: 1,
+                        paddingVertical: 8,
+                        borderRadius: 8,
+                        borderWidth: 1,
+                        alignItems: 'center',
+                        borderColor: signUpRole === r ? theme.primary : theme.border,
+                        backgroundColor: signUpRole === r ? theme.primary + '20' : 'transparent',
+                      }}
+                    >
+                      <Text style={{ color: signUpRole === r ? theme.primary : theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
+                        {r}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            )}
 
             {errorMsg && (
               <View style={[styles.errorBox, { backgroundColor: theme.statusLost + '15', borderColor: theme.statusLost }]}>

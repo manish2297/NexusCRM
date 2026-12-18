@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as LocalAuthentication from 'expo-local-authentication';
 
 const AUTH_STORAGE_KEY = '@nexuscrm_session_auth_v2';
+const REGISTERED_ACCOUNTS_KEY = '@nexuscrm_registered_accounts_v1';
 
 export type UserRole = 'Owner' | 'Admin' | 'Staff';
 
@@ -64,6 +65,7 @@ interface AuthContextType {
   biometricName: string;
   primaryAccounts: (UserAccount & { password: string })[];
   login: (email: string, password: string) => Promise<boolean>;
+  register: (name: string, email: string, password: string, role: UserRole) => Promise<boolean>;
   loginAsAccount: (role: UserRole) => Promise<boolean>;
   loginWithBiometrics: () => Promise<boolean>;
   logout: () => Promise<void>;
@@ -200,6 +202,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return login(primary.email, primary.password);
   };
 
+  const register = async (name: string, email: string, password: string, role: UserRole): Promise<boolean> => {
+    setIsLoading(true);
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = name.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!cleanName || !emailRegex.test(cleanEmail) || password.length < 4) {
+      setIsLoading(false);
+      return false;
+    }
+
+    const acc = resolveAccount(cleanEmail, role, cleanName);
+    try {
+      const existingRaw = await AsyncStorage.getItem(REGISTERED_ACCOUNTS_KEY);
+      const existing: (UserAccount & { password: string })[] = existingRaw ? JSON.parse(existingRaw) : [];
+      const filtered = existing.filter(a => a.email.toLowerCase() !== cleanEmail);
+      filtered.push({ ...acc, password });
+      await AsyncStorage.setItem(REGISTERED_ACCOUNTS_KEY, JSON.stringify(filtered));
+    } catch {}
+
+    setIsAuthenticated(true);
+    setUserEmail(acc.email);
+    setCurrentUser(acc);
+    await AsyncStorage.setItem(
+      AUTH_STORAGE_KEY,
+      JSON.stringify({ authenticated: true, email: acc.email, role: acc.role, name: acc.name, lastLogin: new Date().toISOString() })
+    ).catch(() => {});
+
+    setIsLoading(false);
+    return true;
+  };
+
   const loginWithBiometrics = async (): Promise<boolean> => {
     if (Platform.OS === 'web' || !isBiometricSupported) return false;
 
@@ -251,6 +285,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         biometricName,
         primaryAccounts: PRIMARY_ACCOUNTS,
         login,
+        register,
         loginAsAccount,
         loginWithBiometrics,
         logout,

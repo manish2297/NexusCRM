@@ -17,14 +17,8 @@ export const GlassCard: React.FC<GlassCardProps> = ({ children, style, gradient 
       style={[
         styles.card,
         {
-          backgroundColor: theme.backgroundElement,
-          borderColor: theme.border,
-        },
-        gradient && {
-          // Highlight card style when glowing
-          shadowColor: theme.primary,
-          shadowOpacity: 0.25,
-          shadowRadius: 20,
+          backgroundColor: theme.cardBg,
+          borderColor: gradient ? theme.primary + '55' : theme.border,
         },
         style,
       ]}>

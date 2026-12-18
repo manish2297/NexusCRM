@@ -29,22 +29,22 @@ export const Colors = {
   },
   dark: {
     text: '#F8FAFC',
-    background: '#07090E', // Extra deep space black-blue
-    backgroundElement: 'rgba(30, 41, 59, 0.55)', // Semi-transparent glass card base
-    backgroundSelected: 'rgba(255, 255, 255, 0.12)',
-    textSecondary: '#94A3B8', // Sleek slate gray
-    border: 'rgba(255, 255, 255, 0.09)', // Subtle glassmorphic highlight border
-    primary: '#4FACFE', // Neon blue start
-    secondary: '#8B5CF6', // Royal violet
-    accent: '#00F2FE', // Neon cyan
-    cardBg: 'rgba(15, 23, 42, 0.65)', // Sleek dark card back
+    background: '#0B0D10', // Deep Matte Obsidian
+    backgroundElement: '#14181F', // Warm Charcoal Card
+    backgroundSelected: '#1E242E',
+    textSecondary: '#9CA3AF', // Warm Slate Gray
+    border: '#232934', // Crisp Matte Border
+    primary: '#F59E0B', // Brushed Gold
+    secondary: '#D97706', // Deep Amber Gold
+    accent: '#FBBF24', // Bright Gold Highlight
+    cardBg: '#14181F',
     
     // Status colors
-    statusNew: '#60A5FA',       // Bright Sky Blue
-    statusContacted: '#FBBF24', // Electric Gold/Amber
-    statusProposal: '#A78BFA',  // Neon Purple
-    statusWon: '#34D399',       // Glowing Emerald
-    statusLost: '#F87171',      // Vivid Crimson
+    statusNew: '#38BDF8',
+    statusContacted: '#F59E0B',
+    statusProposal: '#A78BFA',
+    statusWon: '#10B981',
+    statusLost: '#EF4444',
   },
 } as const;
 

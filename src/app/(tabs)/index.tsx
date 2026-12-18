@@ -130,7 +130,7 @@ export default function DashboardScreen() {
       style={[styles.scrollView, { backgroundColor: theme.background }]}
       contentContainerStyle={[
         styles.contentContainer,
-        { paddingTop: Math.max(insets.top, 24), paddingBottom: paddingBottomStyle }
+        { paddingTop: Platform.OS === 'web' ? 76 : Math.max(insets.top, 24), paddingBottom: paddingBottomStyle }
       ]}>
       <View style={styles.mainWrapper}>
         

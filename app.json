@@ -31,8 +31,8 @@
         {
           "backgroundColor": "#07090E",
           "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
+            "image": "./assets/images/nexus-logo.png",
+            "imageWidth": 120
           }
         }
       ],

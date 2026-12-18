@@ -147,7 +147,7 @@ export default function SettingsScreen() {
         contentContainerStyle={[
           styles.contentContainer,
           {
-            paddingTop: Math.max(insets.top, 24),
+            paddingTop: Platform.OS === 'web' ? 76 : Math.max(insets.top, 24),
             paddingBottom: paddingBottomStyle,
           },
         ]}>

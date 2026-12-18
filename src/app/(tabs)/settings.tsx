@@ -75,12 +75,12 @@ export default function SettingsScreen() {
     }
   };
 
-  const handleExportModernReport = async () => {
+  const handleExportHTML = async () => {
     setIsExporting(true);
-    const success = await ExportService.exportModernReport(leads, tasks);
+    const success = await ExportService.exportModernHTMLReport(leads, tasks);
     setIsExporting(false);
     if (!success && Platform.OS !== 'web') {
-      Alert.alert('Notice', 'Unable to generate modern HTML report.');
+      Alert.alert('Notice', 'Unable to initiate system share modal.');
     }
   };
 
@@ -379,14 +379,14 @@ export default function SettingsScreen() {
               </Pressable>
 
               <Pressable
-                onPress={handleExportModernReport}
+                onPress={handleExportHTML}
                 disabled={isExporting}
                 style={({ pressed }) => [
-                  styles.actionBtnSecondary,
-                  { borderColor: theme.secondary, backgroundColor: theme.secondary + '15' },
+                  styles.actionBtnPrimary,
+                  { backgroundColor: theme.secondary },
                   pressed && styles.pressed,
                 ]}>
-                <Text style={[styles.actionBtnTextSecondary, { color: theme.secondary }]}>
+                <Text style={styles.actionBtnTextPrimary}>
                   📊 EXPORT MODERN HTML REPORT
                 </Text>
               </Pressable>

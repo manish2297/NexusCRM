@@ -94,8 +94,14 @@ export const CRMProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               parsedLeads = parsedLeads.filter(
                 (l: Lead) => !DUMMY_LEAD_IDS.has(l.id) && !DUMMY_NAMES.has(l.name)
               );
+              if (parsedLeads.length === 0 && INITIAL_LEADS.length > 0) {
+                parsedLeads = INITIAL_LEADS;
+                await AsyncStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(INITIAL_LEADS));
+              }
               setLeads(parsedLeads);
             }
+          } else if (INITIAL_LEADS.length > 0) {
+            setLeads(INITIAL_LEADS);
           }
 
           if (storedTasks !== null) {
@@ -104,8 +110,14 @@ export const CRMProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               parsedTasks = parsedTasks.filter(
                 (t: CRMTask) => !DUMMY_TASK_IDS.has(t.id) && !DUMMY_LEAD_IDS.has(t.leadId)
               );
+              if (parsedTasks.length === 0 && INITIAL_TASKS.length > 0) {
+                parsedTasks = INITIAL_TASKS;
+                await AsyncStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(INITIAL_TASKS));
+              }
               setTasks(parsedTasks);
             }
+          } else if (INITIAL_TASKS.length > 0) {
+            setTasks(INITIAL_TASKS);
           }
 
           if (storedSettings !== null) {
